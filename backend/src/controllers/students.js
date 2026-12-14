@@ -36,11 +36,23 @@ const list = wrap(async (req, res) => {
   res.status(200).json({ data, page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) });
 });
 
+// Asks mongos which shard it would read this student from. A single database has no shards.
+async function storedOn(studentId) {
+  try {
+    const plan = await getCollection().find({ studentId }).explain('queryPlanner');
+    const names = plan.queryPlanner?.winningPlan?.shards?.map((s) => s.shardName);
+    if (!names?.length) return 'Not sharded (single database)';
+    return names.map((n) => n.replace(/^shard(\d+)RS$/, 'Shard $1 (shard$1RS)')).join(', ');
+  } catch {
+    return 'Unknown';
+  }
+}
+
 const getOne = wrap(async (req, res) => {
   const id = parseId(req, res); if (id === null) return;
   const student = await getCollection().findOne({ studentId: id }, { projection: PROJECTION });
   if (!student) return res.status(404).json({ error: `Student ${id} not found.` });
-  res.status(200).json(student);
+  res.status(200).json({ ...student, storedOn: await storedOn(id) });
 });
 
 const create = wrap(async (req, res) => {

@@ -3,7 +3,7 @@ const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? 'http://localhost:3000/api' : '/api';
 const SUBTITLE = LOCAL
   ? 'Records stored across a MongoDB sharded cluster and served through mongos.'
-  : 'Online view-only demo of the student directory.';
+  : 'Online demo of the student directory.';
 
 const $ = (id) => document.getElementById(id);
 const state = { page: 1, totalPages: 1, editingId: null, deletingId: null, busy: 0 };
@@ -176,7 +176,7 @@ async function viewStudent(id) {
   const dl = $('view-body'); dl.innerHTML = '';
   for (const [k, v] of Object.entries(r.body)) {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = k; dd.textContent = v; dl.append(dt, dd);
+    dt.textContent = k === 'storedOn' ? 'Stored on' : k; dd.textContent = v; dl.append(dt, dd);
   }
   $('view-dialog').showModal();
 }
@@ -262,7 +262,7 @@ $('nav-se').addEventListener('click', setDept('SE'));
 
 if (!LOCAL) {
   document.querySelector('.router-title').textContent = 'Online demo';
-  document.querySelector('.router-sub').textContent = 'Hosted copy · view only';
+  document.querySelector('.router-sub').textContent = 'Hosted copy of the student manager';
 }
 
 checkHealth();

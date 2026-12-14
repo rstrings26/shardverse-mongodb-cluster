@@ -1,7 +1,7 @@
 // Railway entry point: one server for both the website and the API.
 require('dotenv').config();
-// No login exists, so the hosted copy is view-only unless READ_ONLY=false is set.
-process.env.READ_ONLY = process.env.READ_ONLY || 'true';
+// There is no login: set READ_ONLY=true to stop visitors changing records.
+process.env.READ_ONLY = process.env.READ_ONLY || 'false';
 
 const path = require('path');
 const express = require('express');

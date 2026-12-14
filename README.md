@@ -67,4 +67,4 @@ One Railway service runs both the website and the API (`npm start`).
 3. In the app service add variables: `MONGODB_URI=${{MongoDB.MONGO_URL}}` and `SEED_SAMPLE=true`.
 4. Under Settings, Networking, choose Generate Domain.
 
-The hosted database is not sharded, and the demo is view-only unless `READ_ONLY=false`.
+The hosted database is not sharded, and there is no login: set `READ_ONLY=true` to make it view-only.

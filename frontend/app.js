@@ -262,7 +262,7 @@ $('nav-se').addEventListener('click', setDept('SE'));
 
 if (!LOCAL) {
   document.querySelector('.router-title').textContent = 'Online demo';
-  document.querySelector('.router-sub').textContent = 'Vercel · MongoDB Atlas · view only';
+  document.querySelector('.router-sub').textContent = 'Hosted copy · view only';
 }
 
 checkHealth();

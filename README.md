@@ -57,3 +57,14 @@ The sharded cluster runs locally. The hosted copy is a view-only demo backed by 
 3. Import this repository in Vercel and add the environment variable `MONGODB_URI`.
 
 Set `READ_ONLY=false` only if you want visitors to be able to change records (there is no login).
+
+## Deploying the online demo on Railway
+
+One Railway service runs both the website and the API (`npm start`).
+
+1. New Project, Deploy from GitHub repo, pick this repository.
+2. In the same project add a database: New, Database, MongoDB.
+3. In the app service add variables: `MONGODB_URI=${{MongoDB.MONGO_URL}}` and `SEED_SAMPLE=true`.
+4. Under Settings, Networking, choose Generate Domain.
+
+The hosted database is not sharded, and the demo is view-only unless `READ_ONLY=false`.

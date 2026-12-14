@@ -1,6 +1,7 @@
 {
   "name": "shardverse-mongodb-cluster",
   "private": true,
+  "scripts": { "start": "node railway.js" },
   "engines": { "node": "22.x" },
   "dependencies": {
     "cors": "^2.8.5",

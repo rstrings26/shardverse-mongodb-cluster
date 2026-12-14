@@ -11,6 +11,10 @@ function getClient() {
       serverSelectionTimeoutMS: process.env.VERCEL ? 8000 : 3000,
       connectTimeoutMS: process.env.VERCEL ? 8000 : 3000
     });
+    // If the first connection fails the driver closes this client for good,
+    // so forget it and make a new one on the next request.
+    const created = client;
+    created.on('topologyClosed', () => { if (client === created) client = undefined; });
   }
   return client;
 }

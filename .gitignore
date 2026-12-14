@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.log
+.app-pids
+
+# private / not part of the source code
+docs/report/
+docs/REPORT-OUTLINE.md
+*.docx
+*.pdf
+*.zip
+bahria-logo.png
+.vercel

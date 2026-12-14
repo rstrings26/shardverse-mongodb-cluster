@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>University Student Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="main">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="University Student Manager">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">UniversityDB</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#directory" class="active">Students</a>
+          <a href="#directory" id="nav-cs">CS</a>
+          <a href="#directory" id="nav-se">SE</a>
+        </nav>
+        <div class="status" aria-live="polite">
+          <span id="status-dot" class="dot dot-unknown"></span>
+          <span id="status-text">Checking API…</span>
+        </div>
+      </header>
+
+      <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <h1 id="hero-title" class="hero-title">Student directory</h1>
+        <div class="hero-figure">
+          <span id="stat-total" class="hero-number">—</span>
+          <span class="badge" aria-hidden="true">students</span>
+        </div>
+        <p class="hero-sub" id="hero-sub">Loading records from the sharded cluster…</p>
+
+        <div class="hero-foot">
+          <div>
+            <p class="eyebrow">Database</p>
+            <p class="hero-value">UniversityDB<span class="hero-value-sub"> · students</span></p>
+          </div>
+          <div class="router-card">
+            <p class="router-title">Routed through mongos</p>
+            <p class="router-sub">localhost:27017 · 2 shards · hashed studentId</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="directory" class="card" aria-labelledby="table-title">
+        <div class="card-head">
+          <h2 id="table-title">Student records</h2>
+          <div id="loading" class="loading" hidden><span class="spinner"></span> Loading…</div>
+          <button id="btn-add" class="btn btn-primary" type="button">+ Add student</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="field grow">
+            <label for="search">Search by name</label>
+            <input id="search" type="search" placeholder="e.g. Student 42">
+          </div>
+          <div class="field">
+            <label for="filter-dept">Department</label>
+            <select id="filter-dept">
+              <option value="">All departments</option>
+              <option value="CS">CS</option>
+              <option value="SE">SE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="page-size">Rows per page</label>
+            <select id="page-size">
+              <option>10</option><option>20</option><option>50</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Department</th>
+                <th scope="col">Semester</th><th scope="col">Email</th><th scope="col">CGPA</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <nav class="pager" aria-label="Pagination">
+          <button id="prev" class="btn" type="button">Previous</button>
+          <span id="page-info">Page 1 of 1</span>
+          <button id="next" class="btn" type="button">Next</button>
+        </nav>
+      </section>
+    </div>
+
+    <aside class="side" aria-labelledby="alloc-title">
+      <h2 id="alloc-title" class="side-title">Department allocation</h2>
+      <ul id="alloc" class="alloc"></ul>
+      <p class="side-foot">Select a department to filter the table.</p>
+    </aside>
+  </div>
+
+  <!-- Add / Edit dialog -->
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <form id="student-form" novalidate>
+      <h2 id="form-title">Add Student</h2>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-studentId">Student ID</label>
+          <input id="f-studentId" name="studentId" type="number" min="1" step="1" required>
+        </div>
+        <div class="field">
+          <label for="f-semester">Semester (1–8)</label>
+          <input id="f-semester" name="semester" type="number" min="1" max="8" step="1" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input id="f-name" name="name" type="text" required>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-department">Department</label>
+          <input id="f-department" name="department" type="text" list="depts" required>
+          <datalist id="depts"><option value="CS"><option value="SE"></datalist>
+        </div>
+        <div class="field">
+          <label for="f-cgpa">CGPA (0.00–4.00)</label>
+          <input id="f-cgpa" name="cgpa" type="number" min="0" max="4" step="0.01" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" required>
+      </div>
+      <ul id="form-errors" class="form-errors" role="alert"></ul>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel" class="btn">Cancel</button>
+        <button type="submit" id="btn-save" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Details dialog -->
+  <dialog id="view-dialog" aria-labelledby="view-title">
+    <h2 id="view-title">Student Details</h2>
+    <dl id="view-body" class="details"></dl>
+    <div class="dialog-actions"><button type="button" id="btn-view-close" class="btn">Close</button></div>
+  </dialog>
+
+  <!-- Delete confirmation -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Delete student?</h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button type="button" id="btn-confirm-no" class="btn">Cancel</button>
+      <button type="button" id="btn-confirm-yes" class="btn btn-danger">Delete</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

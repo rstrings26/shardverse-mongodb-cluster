@@ -39,7 +39,7 @@ const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log(`ShardVerse listening on port ${port}`);
   // Prints the database host only, never the user name or password.
-  const uri = process.env.MONGODB_URI;
+  const uri = process.env.MONGODB_URI || process.env.MONGO_URL;
   console.log(uri ? `Database host: ${uri.split('@').pop().replace(/^mongodb(\+srv)?:\/\//, '').split('/')[0]}`
     : 'MONGODB_URI is NOT set, so the app is trying localhost. Add it in Variables and redeploy.');
   if (process.env.SEED_SAMPLE === 'true') seed();

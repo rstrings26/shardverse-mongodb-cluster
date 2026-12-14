@@ -6,7 +6,7 @@ let client;
 // Short timeouts so a stopped mongos produces a fast, graceful error instead of hanging.
 function getClient() {
   if (!client) {
-    client = new MongoClient(process.env.MONGODB_URI || 'mongodb://localhost:27017', {
+    client = new MongoClient(process.env.MONGODB_URI || process.env.MONGO_URL || 'mongodb://localhost:27017', {
       // An online database needs longer to connect on a cold start.
       serverSelectionTimeoutMS: process.env.VERCEL ? 8000 : 3000,
       connectTimeoutMS: process.env.VERCEL ? 8000 : 3000
